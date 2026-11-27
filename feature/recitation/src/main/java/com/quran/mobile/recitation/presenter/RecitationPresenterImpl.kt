@@ -106,7 +106,7 @@ class RecitationPresenterImpl @Inject constructor(
     activity = null
   }
 
-  override fun isRecitationEnabled(): Boolean = true
+  override fun isRecitationEnabled(): Boolean = false // DIAGNOSTIC: feature off to isolate highlight regression
   override fun isRecitationEnabledFlow(): StateFlow<Boolean> = enabled
 
   override fun startOrStopRecitation(startAyah: () -> SuraAyah) {
