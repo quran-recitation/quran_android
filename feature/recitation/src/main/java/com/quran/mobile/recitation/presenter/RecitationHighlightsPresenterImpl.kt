@@ -57,6 +57,10 @@ class RecitationHighlightsPresenterImpl @Inject constructor(
   private fun show(progress: MushafRecitationProgress?, force: Boolean) {
     val page = page ?: return
     val highlights = progress?.let { highlightsFor(it, page.pageNumbers) }.orEmpty()
+    // With no recitation highlights to apply and none applied before (no session running), stay
+    // out of the page entirely: a forced refresh otherwise clears recitation highlight types on
+    // every page load, which disturbs the app's ordinary highlighting (audio, selection).
+    if (highlights.isEmpty() && shown.isEmpty()) return
     // Most updates change nothing on a given page (the reader is on another one).
     if (!force && highlights.sameAs(shown)) return
     shown = highlights
