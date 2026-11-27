@@ -68,10 +68,6 @@ internal fun RecitationStoppedAudioBar(
     IconButton(onClick = { stoppedEventSink(AudioBarUiEvent.RecitationStoppedEvent.EndSession) }) {
       Icon(QuranIcons.Close, contentDescription = "")
     }
-
-    IconButton(onClick = { stoppedEventSink(AudioBarUiEvent.RecitationStoppedEvent.PlayRecitation) }) {
-      Icon(QuranIcons.PlayArrow, contentDescription = "")
-    }
   }
 }
 

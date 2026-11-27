@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="recitation_microphone_needed">يلزم إذن الميكروفون لمراجعة الحفظ.</string>
+  <string name="recitation_model_title">مراجعة الحفظ</string>
+  <string name="recitation_model_offer">تحتاج مراجعة الحفظ إلى ملفات للتعرّف على التلاوة (%1$s) تعمل على هذا الجهاز.\n\nهل تريد تنزيلها الآن؟</string>
+  <string name="recitation_model_download">تنزيل</string>
+  <string name="recitation_cancel">إلغاء</string>
+  <string name="recitation_model_downloading">جارٍ تنزيل ملفات التلاوة</string>
+  <string name="recitation_model_starting">جارٍ البدء…</string>
+  <string name="recitation_model_percent">%1$d%%</string>
+  <string name="recitation_model_megabytes">%1$d ميغابايت</string>
+  <string name="recitation_model_failed">تعذّر تنزيل النموذج (%1$s). تحقّق من الاتصال وحاول مرة أخرى.</string>
+  <string name="recitation_no_arabic">بيانات النص العربي للقرآن غير متوفرة. نزّلها من إعدادات بيانات القرآن.</string>
+  <string name="recitation_listening">جارٍ الاستماع… اقرأ من الآية %1$d.</string>
+  <string name="recitation_stopped">توقفت مراجعة الحفظ: %1$s</string>
+  <string name="recitation_sura_complete">اكتملت السورة.</string>
+</resources>

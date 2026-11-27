@@ -13,4 +13,11 @@ dependencies {
   // coroutines
   implementation libs.kotlinx.coroutines.core
   implementation libs.kotlinx.coroutines.android
+
+  // downloads the recitation model on first use
+  implementation libs.okhttp
+
+  // testing
+  testImplementation libs.junit
+  testImplementation libs.truth
 }
