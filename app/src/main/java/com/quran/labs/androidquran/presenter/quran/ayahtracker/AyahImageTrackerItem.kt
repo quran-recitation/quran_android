@@ -69,11 +69,12 @@ open class AyahImageTrackerItem @JvmOverloads constructor(
     type: HighlightType,
     scrollToAyah: Boolean
   ): Boolean {
-    if (word >= 0 && type.mode == com.quran.data.model.highlight.HighlightType.Mode.HIGHLIGHT) { // DIAGNOSTIC: current-word highlight reaching the page item
+    if (word >= 0 && !probed) { // DIAGNOSTIC: first word-level highlight (any mode) reaching the page item
+      probed = true
       android.widget.Toast.makeText(
         ayahView.context,
-        "cur $sura:$ayah:$word p=$page/${this.page} coords=${coordinates != null} wc=${wordCoordinates.size}",
-        android.widget.Toast.LENGTH_SHORT
+        "WORD HL $sura:$ayah:$word mode=${type.mode} p=$page/${this.page} coords=${coordinates != null} wc=${wordCoordinates.size}",
+        android.widget.Toast.LENGTH_LONG
       ).show()
     }
     if (this.page == page && coordinates != null) {
@@ -166,5 +167,9 @@ open class AyahImageTrackerItem @JvmOverloads constructor(
 
   override fun getAyahView(): View {
     return ayahView
+  }
+
+  companion object { // DIAGNOSTIC
+    @JvmStatic var probed = false
   }
 }
