@@ -69,7 +69,7 @@ open class AyahImageTrackerItem @JvmOverloads constructor(
     type: HighlightType,
     scrollToAyah: Boolean
   ): Boolean {
-    if (word >= 0 && type.id == 44L) { // DIAGNOSTIC: current-word highlight reaching the page item
+    if (word >= 0 && type.mode == com.quran.data.model.highlight.HighlightType.Mode.HIGHLIGHT) { // DIAGNOSTIC: current-word highlight reaching the page item
       android.widget.Toast.makeText(
         ayahView.context,
         "cur $sura:$ayah:$word p=$page/${this.page} coords=${coordinates != null} wc=${wordCoordinates.size}",
