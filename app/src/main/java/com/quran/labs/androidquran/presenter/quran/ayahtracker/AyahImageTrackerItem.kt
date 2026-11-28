@@ -69,6 +69,13 @@ open class AyahImageTrackerItem @JvmOverloads constructor(
     type: HighlightType,
     scrollToAyah: Boolean
   ): Boolean {
+    if (word >= 0 && type.id == 44L) { // DIAGNOSTIC: current-word highlight reaching the page item
+      android.widget.Toast.makeText(
+        ayahView.context,
+        "cur $sura:$ayah:$word p=$page/${this.page} coords=${coordinates != null} wc=${wordCoordinates.size}",
+        android.widget.Toast.LENGTH_SHORT
+      ).show()
+    }
     if (this.page == page && coordinates != null) {
       ayahView.highlightAyah(sura, ayah, word, type)
       ayahView.invalidate()
