@@ -183,8 +183,10 @@ public class AyahInfoDatabaseHandler {
 
     PageGlyphsCoords glyphCoords = includeGlyphData ?
         new PageGlyphsCoords(page, glyphsBuilder.build()) : null;
-    Map<String, List<AyahBounds>> wordBounds = includeGlyphData ?
-        Collections.emptyMap() : getWordBoundsForPage(page);
+    // Word boxes are derived straight from the glyph rows, so this works whether or not the page
+    // provider reports glyph data (e.g. the Madani mushaf now sets ayahInfoDbHasGlyphData = true);
+    // recitation's word-level hiding and colouring need these on every mushaf.
+    Map<String, List<AyahBounds>> wordBounds = getWordBoundsForPage(page);
 
     return new AyahCoordinates(page, ayahBounds, glyphCoords, Collections.emptyMap(), 0f, wordBounds);
   }
