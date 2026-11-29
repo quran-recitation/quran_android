@@ -171,5 +171,6 @@ open class AyahImageTrackerItem @JvmOverloads constructor(
 
   companion object { // DIAGNOSTIC
     @JvmStatic var probed = false
+    @JvmStatic var applyProbed = false
   }
 }

@@ -488,6 +488,16 @@ class AyahTrackerPresenter @Inject constructor(
     get() = items.map { it.page }.toSet()
 
   override fun applyHighlights(highlights: List<HighlightAction>) {
+    if (!AyahImageTrackerItem.applyProbed) { // DIAGNOSTIC
+      val ctx = items.filterIsInstance<AyahImageTrackerItem>().firstOrNull()?.ayahView?.context
+      if (ctx != null) {
+        AyahImageTrackerItem.applyProbed = true
+        val hc = highlights.count { it is HighlightAction.Highlight }
+        android.widget.Toast.makeText(
+          ctx, "applyHL total=${highlights.size} highlights=$hc pages=$pageNumbers", android.widget.Toast.LENGTH_LONG
+        ).show()
+      }
+    }
     highlights.forEach {
       when (it) {
         is HighlightAction.Highlight -> highlight(it.highlightInfo)
