@@ -5,6 +5,7 @@ import android.media.AudioFormat
 import android.media.AudioRecord
 import android.media.MediaRecorder
 import androidx.annotation.RequiresPermission
+import com.quran.data.model.SuraAyah
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
@@ -52,9 +53,15 @@ class LivePhonemeRecitation(
     onUpdate: (Update) -> Unit,
     /** The sura to follow once the current one is finished, or null to stop there. */
     nextSura: suspend (finishedSura: Int) -> SuraInput? = { null },
+    /**
+     * Recites a missed ayah back to the reader once they give up re-reading it and carry on. The
+     * microphone is off while it suspends, so the recitation is not heard as the reader's.
+     */
+    onCorrection: suspend (SuraAyah) -> Unit = {},
   ): Unit = withContext(Dispatchers.IO) {
     var follower = PhonemeFollower(words, ayahs, startWord, openings, config)
     var currentSura = sura
+    var currentAyahs = ayahs
     var wordCount = words.size
     recognizerFactory.create(model, tokens, THREADS).use { recognizer ->
       val bufferSize = maxOf(
@@ -93,12 +100,25 @@ class LivePhonemeRecitation(
             val update = Update(events, shownWord)
             withContext(Dispatchers.Main) { onUpdate(update) }
           }
+          // The reader gave up re-reading a missed ayah and carried on: recite it back to them,
+          // with the microphone off (recorder stopped) so it is not heard as their recitation.
+          val missedAyah = events.firstNotNullOfOrNull {
+            (it as? PhonemeFollower.Event.MovedOn)?.let { e -> SuraAyah(currentSura, currentAyahs[e.word]) }
+          }
+          if (missedAyah != null) {
+            if (recorder.recordingState == AudioRecord.RECORDSTATE_RECORDING) recorder.stop()
+            withContext(Dispatchers.Main) { onCorrection(missedAyah) }
+            recognizer.reset()
+            follower.onRecognizerReset()
+            recorder.startRecording()
+          }
           // The sura is finished: carry on into the next one if there is one, keeping the
           // recognizer (and its loaded model) running; otherwise stop.
           if (follower.currentWord >= wordCount) {
             val next = nextSura(currentSura) ?: break
             follower = PhonemeFollower(next.phonemes, next.ayahs, next.startWord, next.openings, config)
             currentSura = next.sura
+            currentAyahs = next.ayahs
             wordCount = next.phonemes.size
             recognizer.reset()
             follower.onRecognizerReset()

@@ -6,6 +6,7 @@ import android.widget.Toast
 import com.quran.data.di.AppScope
 import com.quran.data.model.SuraAyah
 import com.quran.mobile.recitation.R
+import com.quran.recitation.events.AyahReciter
 import com.quran.recitation.events.RecitationEventPresenter
 import com.quran.recitation.tracking.FollowerConfig
 import com.quran.recitation.tracking.LivePhonemeRecitation
@@ -44,6 +45,7 @@ class MushafListening @Inject constructor(
   private val state: MushafRecitationState,
   private val eventPresenter: RecitationEventPresenter,
   private val recognizerFactory: PhonemeRecognizerFactory,
+  private val reciter: AyahReciter,
 ) {
   private val scope = MainScope()
   private var job: Job? = null
@@ -85,6 +87,7 @@ class MushafListening @Inject constructor(
           onListening = { toast(app, app.getString(R.string.recitation_listening, from.ayah)) },
           onUpdate = { update -> apply(update, shownAyah)?.let { shownAyah = it } },
           nextSura = { finished -> withContext(Dispatchers.Main) { nextSurah(finished)?.let { advance(it) } } },
+          onCorrection = { ayah -> reciter.recite(ayah) },
         )
         // No more suras to follow: the reader finished.
         toast(app, app.getString(R.string.recitation_sura_complete))
