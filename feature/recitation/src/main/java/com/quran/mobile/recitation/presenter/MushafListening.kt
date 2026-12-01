@@ -154,6 +154,8 @@ class MushafListening @Inject constructor(
             recited -= word
             wrongVowels -= word
           }
+          // Reciting the wrong ayah back to the reader is wired in a later step.
+          is PhonemeFollower.Event.MovedOn -> {}
         }
       }
       progress.copy(

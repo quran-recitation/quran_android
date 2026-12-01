@@ -80,6 +80,13 @@ class PhonemeFollower(
 
     /** The reader passed [word] without saying it right. */
     data class Missed(val word: Int) : Event()
+
+    /**
+     * The reader was held at an incorrect ayah (too many of its words missed) and has carried on
+     * reciting past it instead of re-reading it; [word] is the ayah's first (held) word. Emitted
+     * once per hold, so the ayah can be offered back to the reader (e.g. recited to them).
+     */
+    data class MovedOn(val word: Int) : Event()
   }
 
   // Where each word's ayah ends (the index after its last word), and its sounds: phonemes, a
@@ -151,6 +158,8 @@ class PhonemeFollower(
   // row): sounds heard then, and whether the rest of the expected word's ayah was missed since.
   private var progressAt = 0
   private var stuck = false
+  // The held incorrect ayah (its first word) a MovedOn was emitted for, so it is emitted once.
+  private var movedOnFor = -1
   /** Earlier words passed and recited again in a row (a repeat, rather than chance matches). */
   private var againInRow = 0
 
@@ -284,7 +293,25 @@ class PhonemeFollower(
       else -> reachedAt.putIfAbsent(word, heardCount)
     }
     missIfStuck()
+    signalMovedOn()
     trimHeard()
+  }
+
+  /**
+   * Held at an incorrect ayah but reciting on past it (the reader's position has reached the next
+   * ayah) rather than re-reading it: tell the caller once, so it can recite the ayah back to them.
+   * While merely stuck rambling, the position stays within the ayah, so this does not fire.
+   */
+  private fun signalMovedOn() {
+    val held = currentWord
+    if (stuck && held in words.indices && position >= ayahEnds[held]) {
+      if (movedOnFor != held) {
+        movedOnFor = held
+        events += Event.MovedOn(held)
+      }
+    } else if (!stuck) {
+      movedOnFor = -1
+    }
   }
 
   /**

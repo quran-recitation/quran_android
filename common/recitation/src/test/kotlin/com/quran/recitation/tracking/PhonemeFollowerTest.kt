@@ -27,6 +27,8 @@ class PhonemeFollowerTest {
     val expected = ArrayList<Int>()
     /** The words recited, in the order they were marked. */
     val recitedOrder = ArrayList<Int>()
+    /** The first word of each incorrect ayah the reader was signalled to have moved on from. */
+    val movedOn = ArrayList<Int>()
     var currentWord = -1
 
     fun ayahWords(ayah: Int) = ayahOf.indices.filter { ayahOf[it] == ayah }
@@ -58,6 +60,7 @@ class PhonemeFollowerTest {
             replay.recited -= event.word
             replay.wrongVowels -= event.word
           }
+          is PhonemeFollower.Event.MovedOn -> replay.movedOn += event.word
         }
       }
       replay.expected += follower.currentWord
@@ -101,6 +104,20 @@ class PhonemeFollowerTest {
     // ayahs 4 to 10 were recited, but not after ayah 3
     assertThat(replay.missed).containsExactlyElementsIn(replay.ayahWords(3))
     assertThat(replay.currentWord).isEqualTo(replay.ayahWords(3).first())
+  }
+
+  @Test
+  fun `moving on from a skipped ayah is signalled once, for its first word`() {
+    val replay = replay("mulk-skip.txt") // skips ayah 3 and carries on into ayah 4
+    // held at ayah 3, but reciting on into ayah 4+, so the reader moved on from it
+    assertThat(replay.movedOn).containsExactly(replay.ayahWords(3).first())
+  }
+
+  @Test
+  fun `coming back to re-read a skipped ayah does not signal moving on again`() {
+    val replay = replay("mulk-skip-return.txt") // skips 3, carries into 4, then comes back to 3
+    assertThat(replay.movedOn).containsExactly(replay.ayahWords(3).first())
+    assertThat(replay.missed).isEmpty() // ayah 3 ends up recited
   }
 
   @Test
