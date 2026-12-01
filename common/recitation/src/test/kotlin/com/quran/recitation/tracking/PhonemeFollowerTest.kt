@@ -235,6 +235,7 @@ class PhonemeFollowerTest {
         for (event in follower.accept(tokens)) when (event) {
           is PhonemeFollower.Event.Recited -> recited += event.word
           is PhonemeFollower.Event.Missed -> recited -= event.word
+          is PhonemeFollower.Event.MovedOn -> {}
         }
       }
     }
