@@ -85,7 +85,12 @@ class MushafListening @Inject constructor(
         )
         recitation.run(
           onListening = { toast(app, app.getString(R.string.recitation_listening, from.ayah)) },
-          onUpdate = { update -> apply(update, shownAyah)?.let { shownAyah = it } },
+          onUpdate = { update -> // DIAGNOSTIC
+            val miss = update.events.count { it is PhonemeFollower.Event.Missed }
+            val moved = update.events.count { it is PhonemeFollower.Event.MovedOn }
+            if (miss > 0 || moved > 0) toast(app, "DIAG miss=$miss moved=$moved cur=${update.currentWord}")
+            apply(update, shownAyah)?.let { shownAyah = it }
+          },
           nextSura = { finished -> withContext(Dispatchers.Main) { nextSurah(finished)?.let { advance(it) } } },
           onCorrection = { ayah ->
             toast(app, "DIAG moved-on ${ayah.sura}:${ayah.ayah}") // DIAGNOSTIC
