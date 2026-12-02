@@ -293,25 +293,7 @@ class PhonemeFollower(
       else -> reachedAt.putIfAbsent(word, heardCount)
     }
     missIfStuck()
-    signalMovedOn()
     trimHeard()
-  }
-
-  /**
-   * Held at an incorrect ayah but reciting on past it (the reader's position has reached the next
-   * ayah) rather than re-reading it: tell the caller once, so it can recite the ayah back to them.
-   * While merely stuck rambling, the position stays within the ayah, so this does not fire.
-   */
-  private fun signalMovedOn() {
-    val held = currentWord
-    if (stuck && held in words.indices && position >= ayahEnds[held]) {
-      if (movedOnFor != held) {
-        movedOnFor = held
-        events += Event.MovedOn(held)
-      }
-    } else if (!stuck) {
-      movedOnFor = -1
-    }
   }
 
   /**
@@ -429,6 +411,12 @@ class PhonemeFollower(
       for (w in passFirstMissed until passEnd) events += Event.Missed(w)
       currentWord = passFirstMissed
       stuck = true // missed already
+      // The reader reached the end of this ayah with too many words missed, then carried on: they
+      // moved on from it. Tell the caller once, so it can recite the ayah back to them.
+      if (movedOnFor != passFirstMissed) {
+        movedOnFor = passFirstMissed
+        events += Event.MovedOn(passFirstMissed)
+      }
     }
     passEnd = -1
   }
