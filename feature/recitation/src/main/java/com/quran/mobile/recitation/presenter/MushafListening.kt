@@ -87,7 +87,11 @@ class MushafListening @Inject constructor(
           onListening = { toast(app, app.getString(R.string.recitation_listening, from.ayah)) },
           onUpdate = { update -> apply(update, shownAyah)?.let { shownAyah = it } },
           nextSura = { finished -> withContext(Dispatchers.Main) { nextSurah(finished)?.let { advance(it) } } },
-          onCorrection = { ayah -> reciter.recite(ayah) },
+          onCorrection = { ayah ->
+            toast(app, "DIAG moved-on ${ayah.sura}:${ayah.ayah}") // DIAGNOSTIC
+            val played = reciter.recite(ayah)
+            toast(app, "DIAG recite -> $played") // DIAGNOSTIC
+          },
         )
         // No more suras to follow: the reader finished.
         toast(app, app.getString(R.string.recitation_sura_complete))
